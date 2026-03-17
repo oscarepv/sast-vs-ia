@@ -1,0 +1,33 @@
+name: Tesis - Evaluacion de Eficiencia SAST vs IA
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  # TRABAJO 1: LA HERRAMIENTA SAST TRADICIONAL (Línea Base)
+  sast_tradicional:
+    name: Escaneo con Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el código
+        uses: actions/checkout@v3
+        
+      - name: Ejecutar Semgrep (SAST)
+        # Usamos la imagen oficial de Semgrep
+        run: docker run --rm -v "${{ github.workspace }}:/src" returntocorp/semgrep semgrep scan --config auto /src
+
+  # TRABAJO 2: TU MODELO DE INTELIGENCIA ARTIFICIAL
+  ia_scanner:
+    name: Escaneo con Modelo IA (CodeBERT)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar el código
+        uses: actions/checkout@v3
+
+      - name: Construir la imagen Docker de la IA
+        run: docker build -t mi-ia-scanner .
+
+      - name: Ejecutar el Escaneo con IA
+        # Aquí mediremos cuánto tarda realmente en evaluar el archivo
+        run: docker run --rm -v "${{ github.workspace }}:/src" mi-ia-scanner /src/Test.java
